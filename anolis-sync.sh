@@ -71,6 +71,32 @@ git checkout devel-6.6 >> $LOGFILE 2>&1
 git push --force-with-lease >> $LOGFILE 2>&1
 echo "Pushed devel-6.6" >> $LOGFILE 2>&1
 
+# Sync qemu-kvm repository
+echo "" >> $LOGFILE 2>&1
+echo "Starting sync of qemu-kvm repository" >> $LOGFILE 2>&1
+echo "========================================" >> $LOGFILE 2>&1
+echo "" >> $LOGFILE 2>&1
+
+sync_branch "/home/aubrey/anolis/qemu-kvm-a23" "devel-8.2" "origin" "origin"
+
+echo "" >> $LOGFILE 2>&1
+echo "Starting sync of intel-qemu-kvm repository" >> $LOGFILE 2>&1
+echo "========================================" >> $LOGFILE 2>&1
+echo "" >> $LOGFILE 2>&1
+
+# Sync intel-qemu-kvm repository
+sync_branch "/home/aubrey/anolis/intel-qemu-kvm" "devel-8.2" "upstream" "upstream"
+
+# Push synced branches to origin
+echo "" >> $LOGFILE 2>&1
+echo "Pushing synced branches to origin..." >> $LOGFILE 2>&1
+echo "========================================" >> $LOGFILE 2>&1
+cd /home/aubrey/anolis/intel-qemu-kvm
+
+git checkout devel-8.2 >> $LOGFILE 2>&1
+git push --force-with-lease >> $LOGFILE 2>&1
+echo "Pushed devel-8.2" >> $LOGFILE 2>&1
+
 # Send summary email
 cat $LOGFILE | mutt -s "[$(hostname) anolis]: $TODAY update" $EMAIL
 rm $LOGFILE

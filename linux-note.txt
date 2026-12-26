@@ -202,3 +202,9 @@ git clone --no-checkout https://hf-mirror.com/unsloth/DeepSeek-R1-GGUF
 cd DeepSeek-R1-GGUF/
 # 建议nohup执行, 预计至少需要半天时间, 同时确保磁盘容量足够400G.
 git lfs pull --include="DeepSeek-R1-Q4_K_M/*"
+
+38. build kernel package on anolis
+  cd ~/work/os.linux.server.openanolis-kernel/anolis
+  make dist-genspec
+  sudo dnf builddep -y output/kernel.spec
+  DIST_BUILD_MODE=nightly make dist-rpms DIST_PKGRELEASEVERION=cri_20261226 2>&1 | tee ~/build-rpms.log
