@@ -37,7 +37,7 @@ import argparse
 ########################################################
 # Anolis Specific definition
 ########################################################
-anbz_str      = 'ANBZ: #26672'
+anbz_str      = 'ANBZ: #61031'
 
 ########################################################
 # OpenCloudOS specific definition
@@ -48,15 +48,15 @@ conflict_str  = 'Conflict: none'
 # OpenEuler specific definition
 ########################################################
 inclusion_str = 'mainline inclusion'
-from_str      = 'from mainline-v6.19-rc1'
-category_str  = 'category: bugfix'
-bugzilla_str  = 'bugzilla: https://atomgit.com/openeuler/kernel/issues/8289'
+from_str      = 'from mainline-v6.7-rc1'
+category_str  = 'category: performance'
+bugzilla_str  = 'bugzilla: https://gitee.com/openeuler/intel-kernel/issues/IBP9QO'
 cve_str       = 'CVE: NA'
 
 ########################################################
 # Common definition
 ########################################################
-sig_str       = 'Backport fix NUMA sched domain build errors for GNR and CWF.'
+sig_str       = 'Backport mm prerequisites for SVM'
 amend_str     = '[ Aubrey Li: amend commit log ]'
 sob_str       = 'Signed-off-by: Aubrey Li <aubrey.li@linux.intel.com>'
 
@@ -77,16 +77,20 @@ def extract_subject_content(patch_text):
 
     subject_line = lines[subject_start_idx][len('Subject: '):].strip()
 
-    if (lines[subject_start_idx + 1].strip() != ''):
-        full_subject = subject_line + ' ' + lines[subject_start_idx + 1].strip()
-    else:
-        full_subject = subject_line
-    
-    subject_parts = full_subject.split()
-    if len(subject_parts) < 2:
+    # A folded subject continues on lines starting with whitespace, any other
+    # line (e.g. "MIME-Version: 1.0") is a separate mail header
+    full_subject = subject_line
+    for line in lines[subject_start_idx + 1:]:
+        if not line.startswith((' ', '\t')) or line.strip() == '':
+            break
+        full_subject += ' ' + line.strip()
+
+    # Strip the "[PATCH]", "[PATCH n/m]" or "[PATCH vX n/m]" prefix
+    subject_content = re.sub(r'^\[[^\]]*PATCH[^\]]*\]\s*', '', full_subject)
+    if not subject_content:
         raise ValueError("Invalid patch format: Subject line too short")
     
-    return " ".join(subject_parts[2:])
+    return " ".join(subject_content.split())
     
 def insert_commit_line(patch_text, community):
     commit_id = extract_commit_id(patch_text)
